@@ -9,7 +9,9 @@
   "use strict";
 
   const MSG_TYPE = "lgs96:feedbackSubmit";
-  const FEEDBACK_ENDPOINT = "https://formsubmit.co/ajax/7c6baeb1b6d6fbd39610b0b1c092933b";
+  const FEEDBACK_ENDPOINT = "https://splitforms.com/api/submit";
+  // Public form identifier, safe to ship: it only lets reports reach the author.
+  const FEEDBACK_ACCESS_KEY = "32aec2ee6bf449979baa5d1b2758b88b";
   const MAX_EXPECTED_LENGTH = 50;
   const MAX_DETECTED_LENGTH = 120;
   const MAX_RESPONSE_CHARS = 10000;
@@ -77,9 +79,8 @@
     return {
       ok: true,
       payload: {
-        _subject: "LGS-96 salary report",
-        _template: "table",
-        _captcha: "false",
+        access_key: FEEDBACK_ACCESS_KEY,
+        subject: "LGS-96 salary report",
         job_id: jobId,
         job_url: jobUrl(jobId),
         expected_type: expectedType,

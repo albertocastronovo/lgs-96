@@ -22,6 +22,6 @@ issue, the steps to reproduce it, and the affected version if possible.
 
 - The extension is a content script + service worker Chrome extension with no
   backend. It requests only `https://www.linkedin.com/*` content and
-  `https://formsubmit.co/*` for the optional, user-initiated feedback reports.
+  `https://splitforms.com/api/submit` for the optional, user-initiated feedback reports.
 - Reports about LinkedIn-side behavior (rate limits, anti-bot walls) are out of
   security scope; please open a regular issue instead.

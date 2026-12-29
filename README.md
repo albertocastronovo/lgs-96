@@ -87,7 +87,7 @@ local extension storage.
 **Job descriptions are parsed transiently in memory and are never stored or sent anywhere.**  
 The only network destinations are LinkedIn (public
 job-posting pages, exactly as your browser would) and, when you explicitly submit a
-report, the [FormSubmit](https://formsubmit.co/) email relay service.
+report, the [splitforms](https://splitforms.com/) form-to-email service.
 
 See [PRIVACY.md](PRIVACY.md) for the full privacy policy.
 

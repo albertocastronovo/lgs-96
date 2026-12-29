@@ -60,12 +60,6 @@ policy for the full details.
 - `storage` — used to keep parsed salary results (local cache, max 3 days) and the
   user preferences (language, request frequency, cache enabled) in the browser's
   local extension storage. Nothing is synced or transmitted.
-- `declarativeNetRequest` with `host_permissions: https://formsubmit.co/*` — the
-  optional, user-initiated "report an incorrect result" feature submits a short
-  form through formsubmit.co. That service requires a web-origin Referer header on
-  AJAX submissions; a single static declarativeNetRequest rule sets that Referer
-  for requests to formsubmit.co only. No other request, site, or header is touched,
-  and no request is blocked or redirected.
 - Content script on `https://www.linkedin.com/*` — required to read the job cards
   the user is already browsing and to render the badges.
 
@@ -74,7 +68,8 @@ policy for the full details.
 - Data collected: none. The extension does not collect, store off-device, or
   transmit personal data. Feedback reports are only sent when the user explicitly
   submits one and contain the job posting ID, the expected/detected salary text,
-  the extension version and the interface language.
+  the extension version and the interface language. They are sent to
+  `https://splitforms.com/api/submit`, which needs no additional permission.
 - Website data (linkedin.com): read-only access to job listing pages the user
   browses; job descriptions are fetched from the public guest endpoint and parsed
   in memory only.

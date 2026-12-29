@@ -202,8 +202,10 @@ test("manifest packages the MVP: no cloud, feedback reporting enabled", () => {
   assert.equal(manifest.name, "__MSG_extension_name__");
   assert.equal(manifest.description, "__MSG_extension_description__");
   assert.equal(manifest.action.default_title, "__MSG_extension_action_title__");
-  assert.equal(manifest.version, "1.0.2");
-  assert.deepEqual(manifest.host_permissions, ["https://formsubmit.co/*"]);
+  assert.equal(manifest.version, "1.0.3");
+  assert.deepEqual(manifest.permissions, ["storage"]);
+  assert.equal("host_permissions" in manifest, false, "no extra site access");
+  assert.equal("declarative_net_request" in manifest, false, "no header rules");
 
   const scripts = manifest.content_scripts[0].js;
   assert.ok(scripts.includes("src/feedback.js"), "feedback.js loaded");

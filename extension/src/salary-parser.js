@@ -84,14 +84,15 @@
   const CUR_SRC = `(?:${SYMBOL_ALTS}|\\b(?:${WORD_ALTS})(?![A-Za-z]))`;
   const NUM_SRC =
     `(?:\\d{1,3}(?:[.,]\\d{1,2})?\\s*(?:${SYMBOL_ALTS})?\\s*[kK]` +
-    `|\\d{1,3}(?:\\s?[.,\u00A0'’]\\d{3})+(?:[.,]\\d{1,2})?` +
-    `|\\d{4,7}|\\d{1,3}[.,]\\d{1,2})`;
+    `|\\d{1,3}(?:\\s?[.,\u00A0'’]\\d{3}){1,8}(?:[.,]\\d{1,2})?(?:\\s?[kK](?![A-Za-z]))?` +
+    `|\\d{1,3}(?: \\d{3}){1,2}[.,]\\d{2}(?!\\d)` +
+    `|\\d{4,7}(?:[.,]\\d{1,2}(?!\\d))?|\\d{1,3}[.,]\\d{1,2})`;
   const PT_SRC =
     "(?:\\s{0,2}/\\s{0,2}(?:yr|year|anno)|\\s+(?:a year|per year|yearly|annual|annuo|annua|anno|all['’]anno|per anno)\\b)?";
   const SEP_SRC = "\\s*-{1,2}\\s*|\\s+(?:to|and|e|ed|a|ad|al|ai|alle|allo)(?:\\s+(?:i|il|lo|la|gli|le|un|uno|una))?\\s+";
 
   const PERIOD_EXCLUDE_RE =
-    /(?:mensil[ei](?![a-zà])|al mese|per mese|monthly|a month|\/month|settimanal|per settimana|weekly|a week|\/week|orari[oa]|all'ora|all’ora|per ora|hourly|an hour|\/hour|\/hr|al giorno|per giorno|a day|daily|\/day)/i;
+    /(?:mensil[ei](?![a-zà])|al mese|per mese|monthly|a month|\/month|settimanal|per settimana|weekly|a week|\/week|(?<!['’])orari[oa](?!\s+di\s+lavoro)|all['’]ora\b|per ora|hourly|an hour|\/hour|\/hr|al giorno|per giorno|a day|daily|\/day)/i;
 
   const CONTEXT_RE = /(?:salary|retribuzi|stipendi|compens|remuneraz|\bRAL\b|\bfascia\b|\bpaga\b|\bwage|\bpay\b|range economic)/i;
 
@@ -149,7 +150,7 @@
 
   function normalizeText(text) {
     return String(text)
-      .replace(/[\u00A0\u202F\u2007\u2009]/g, " ")
+      .replace(/[^\S\n]+/g, " ")
       .replace(/[\u2010\u2011\u2012\u2013\u2014\u2015\u2212\u2043]/g, "-");
   }
 
@@ -178,6 +179,8 @@
         : whole;
     } else if (/^\d{4,7}$/.test(body)) {
       value = Number.parseInt(body, 10);
+    } else if (/^\d{4,9}[.,]\d{1,2}$/.test(body)) {
+      value = Math.round(Number.parseFloat(body.replace(",", ".")) / 100) * 100;
     } else if (/^\d{1,3}[.,]\d{1,2}$/.test(body)) {
       value = Number.parseFloat(body.replace(",", "."));
     }
@@ -206,7 +209,7 @@
     `(?:${SUPPLEMENTAL_MODIFIER_SRC}\\s+)*(?:bonus|incentiv\\w*|premi\\w*|gratific\\w*|buoni?|superminim\\w*)`;
 
   const SUPPLEMENTAL_BEFORE_RE = new RegExp(
-    `${SUPPLEMENTAL_LABEL_SRC}(?:\\s*(?:di|of|del|della|:))?\\s*$`,
+    `${SUPPLEMENTAL_LABEL_SRC}(?:\\s+di\\s+risultato)?(?:\\s*\\([^()]*\\))?(?:\\s*(?:di|of|del|della|:))?\\s*$`,
     "i"
   );
 
@@ -216,7 +219,7 @@
   );
 
   function isSupplementalAmount(line, start, end) {
-    const before = line.slice(Math.max(0, start - 48), start);
+    const before = line.slice(Math.max(0, start - 120), start);
     const after = line.slice(end, end + 48);
     return (
       SUPPLEMENTAL_BEFORE_RE.test(before) || SUPPLEMENTAL_AFTER_RE.test(after)
@@ -245,6 +248,7 @@
 
   const MISSING_ZERO_RE = /\b(?<!\d[.,'’])(\d{1,3})[.,]00\b/g;
   const RAL_MARKER_RE = /\bRAL\b/i;
+  const WORK_SCHEDULE_RE = /\borario\b/i;
   const CUR_BEFORE_RE = new RegExp(`(?:${CUR_SRC})\\s*$`, "i");
   const CUR_AFTER_RE = new RegExp(`^\\s*(?:${CUR_SRC})`, "i");
 
@@ -258,15 +262,21 @@
       const before = line.slice(Math.max(0, offset - 6), offset);
       const after = line.slice(offset + match.length, offset + match.length + 6);
       if (/^\s*%/.test(after)) return match;
-      if (!hasAnnualMarker && !CUR_BEFORE_RE.test(before) && !CUR_AFTER_RE.test(after)) {
-        return match;
-      }
+      if (digits.length === 3 && /(?:^|[^\d.,])\d{1,3} $/.test(before)) return match;
+      const hasCurrency = CUR_BEFORE_RE.test(before) || CUR_AFTER_RE.test(after);
+      if (!hasAnnualMarker && !hasCurrency) return match;
+      if (value <= 24 && !hasCurrency && WORK_SCHEDULE_RE.test(line)) return match;
       return `${digits}.000`;
     });
   }
 
   function collectLineFacts(line, facts, options = {}) {
-    if (PERIOD_EXCLUDE_RE.test(line)) return;
+    if (PERIOD_EXCLUDE_RE.test(line)) {
+      const ralStart = line.search(RAL_MARKER_RE);
+      if (ralStart < 0) return;
+      line = line.slice(ralStart);
+      if (PERIOD_EXCLUDE_RE.test(line)) return;
+    }
     if (NON_SALARY_CONTEXT_RE.test(line)) return;
     if (options.hasContext) line = applyMissingZeroTolerance(line);
 

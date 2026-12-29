@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.0.3 — 2026-12-29
+
+### Security
+- Parser: a specially crafted job description (very long runs of blank
+  characters or digit groups) could freeze the LinkedIn tab while its card was
+  being checked. Such descriptions are now parsed in milliseconds.
+
+### Added
+- Parser: more amount formats are recognized: plain digits with cents
+  ("28000,00-32000,00€"), space-separated thousands with cents
+  ("33 520,00 - 50 280,00 EUR"), and a redundant k after full thousands
+  ("€ 44.000K").
+
+### Changed
+- Feedback reports are now sent through splitforms instead of FormSubmit, which was
+  intermittently unavailable. The privacy policy is updated accordingly.
+- The extension no longer needs the `declarativeNetRequest` permission or access to
+  formsubmit.co.
+
+### Fixed
+- Parser: working hours ("orario di lavoro", "in base all'orario") are no longer
+  mistaken for hourly pay, which hid the salary stated on the same line.
+- Parser: posts offering either a paid internship or a hire ("stage 800€ al mese
+  ... RAL 30.000€") now show the RAL instead of "Salary not detected".
+- Parser: result bonuses ("Premio di risultato (...): € 6.000") no longer lower
+  the detected salary.
+- Cached results from older parser versions are invalidated so improved
+  parsing applies immediately.
+
 ## 1.0.2 — 2026-09-19
 
 ### Added

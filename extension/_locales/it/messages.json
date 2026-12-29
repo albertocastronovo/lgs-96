@@ -108,7 +108,7 @@
     "message": "{count}/50"
   },
   "feedback_disclosure": {
-    "message": "L'invio manda l'ID dell'offerta e il tuo feedback tramite FormSubmit all'autore dell'estensione. Vedi l'informativa sulla privacy."
+    "message": "L'invio manda l'ID dell'offerta e il tuo feedback tramite splitforms all'autore dell'estensione. Vedi l'informativa sulla privacy."
   },
   "feedback_privacy_link": {
     "message": "Informativa sulla privacy"

@@ -1,20 +1,12 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extension_name__",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "__MSG_extension_description__",
   "default_locale": "en",
-  "permissions": ["storage", "declarativeNetRequest"],
-  "host_permissions": ["https://formsubmit.co/*"],
+  "permissions": ["storage"],
   "background": {
     "service_worker": "src/background.js"
-  },
-  "declarative_net_request": {
-    "rule_resources": [{
-      "id": "ruleset_1",
-      "enabled": true,
-      "path": "rules.json"
-    }]
   },
   "action": {
     "default_popup": "popup/popup.html",

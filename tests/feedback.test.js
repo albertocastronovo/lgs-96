@@ -25,14 +25,15 @@ function fakeResponse(body, { ok = true, contentType = "application/json" } = {}
   };
 }
 
-test("validateReport accepts a complete report and builds the FormSubmit payload", () => {
+test("validateReport accepts a complete report and builds the splitforms payload", () => {
   const result = feedback.validateReport(REPORT);
   assert.equal(result.ok, true);
   assert.equal(result.payload.job_id, "4441110001");
   assert.equal(result.payload.job_url, "https://www.linkedin.com/jobs/view/4441110001/");
   assert.equal(result.payload.expected_value, "35k - 45k EUR");
-  assert.equal(result.payload._subject, "LGS-96 salary report");
-  assert.equal(result.payload._captcha, "false");
+  assert.equal(result.payload.access_key, "32aec2ee6bf449979baa5d1b2758b88b");
+  assert.equal(result.payload.subject, "LGS-96 salary report");
+  assert.deepEqual(Object.keys(result.payload).filter((key) => key.startsWith("_")), []);
   assert.equal(result.payload.language, "en");
   assert.equal("description_text" in result.payload, false);
 });
@@ -104,12 +105,13 @@ test("submitReport sends the agreed POST contract", async () => {
   const result = await feedback.submitReport(REPORT, fetchImpl);
   assert.equal(result.ok, true);
   assert.equal(captured.length, 1);
-  assert.equal(captured[0].url, feedback.FEEDBACK_ENDPOINT);
+  assert.equal(captured[0].url, "https://splitforms.com/api/submit");
   assert.equal(captured[0].init.method, "POST");
   assert.equal(captured[0].init.headers["Content-Type"], "application/json");
   assert.equal(captured[0].init.headers.Accept, "application/json");
   assert.equal(captured[0].init.cache, "no-store");
   const body = JSON.parse(captured[0].init.body);
+  assert.equal(body.access_key, "32aec2ee6bf449979baa5d1b2758b88b");
   assert.equal(body.job_id, "4441110001");
   assert.equal(body.expected_value, "35k - 45k EUR");
 });

@@ -80,7 +80,7 @@ Se vedi un annuncio che l'estensione non riesce a intepretare correttamente puoi
 
 L'estensione usa lo storage locale del browser per salvare i risultati della scansione degli annunci di lavoro e le tue impostazioni.  
 **Le descrizioni degli annunci sono analizzate in modo transitorio e non sono mai salvate o inviate in alcun modo.**  
-Le uniche destinazioni di rete sono LinkedIn (annunci di lavoro pubblici) e, quando invii una segnalazione di errore, il servizio di [FormSubmit](https://formsubmit.co/) per l'invio di email.
+Le uniche destinazioni di rete sono LinkedIn (annunci di lavoro pubblici) e, quando invii una segnalazione di errore, il servizio [splitforms](https://splitforms.com/) per l'invio di email.
 
 ## Sviluppo
 

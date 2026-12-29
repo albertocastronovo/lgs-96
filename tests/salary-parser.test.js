@@ -574,3 +574,96 @@ test("italian article between the bounds does not break the range", () => {
   });
   assert.deepEqual(toComparable(eil), [28000, 33000]);
 });
+
+const BARE_EUR = { defaultCurrency: "EUR", allowBareRange: true };
+
+function assertParsesQuickly(description, expected) {
+  const startedAt = performance.now();
+  const info = SalaryParser.findSalaryInfo(description, BARE_EUR);
+  const elapsedMs = performance.now() - startedAt;
+  assert.deepEqual(toComparable(info), expected);
+  assert.ok(elapsedMs < 1000, `parsing took ${Math.round(elapsedMs)} ms`);
+}
+
+test("whitespace padding cannot stall the parser", () => {
+  const padding = "\u00A0".repeat(2400);
+  assertParsesQuickly(`1${padding}k-1${padding}x\nRAL: 30.000€ - 40.000€`, [30000, 40000]);
+});
+
+test("long digit groups cannot stall the parser", () => {
+  assertParsesQuickly(`1${".000".repeat(6250)}\nRAL: 30.000€ - 40.000€`, [30000, 40000]);
+});
+
+test("working hours mentioned next to the salary do not hide it", () => {
+  const cases = [
+    ["Ral offerta: 26.900€ (Full time, da riproporzionare in base all'orario)", [26900]],
+    ["Ral offerta: 26.900€ (Full time, da riproporzionare in base all’orario)", [26900]],
+    ["RAL 30.000€ - Orario di lavoro: full time", [30000]],
+    ["RAL 30.000, orario di lavoro 10.00 - 19.00", [30000]],
+  ];
+  for (const [text, expected] of cases) {
+    assert.deepEqual(toComparable(SalaryParser.findSalaryInfo(text, BARE_EUR)), expected, text);
+  }
+});
+
+test("italian hourly pay is still rejected", () => {
+  for (const text of [
+    "Compenso orario: 15,00 €",
+    "Retribuzione oraria: 12,00€",
+    "Retribuzione: €12,00 all'ora",
+    "Retribuzione: €12,00 all’ora.",
+  ]) {
+    assert.deepEqual(toComparable(SalaryParser.findSalaryInfo(text, BARE_EUR)), [], text);
+  }
+});
+
+test("ungrouped amounts with cents are recognized", () => {
+  const range = SalaryParser.findSalaryInfo("RAL: 28000,00-32000,00€.", BARE_EUR);
+  assert.deepEqual(toComparable(range), [28000, 32000]);
+
+  const single = SalaryParser.findSalaryInfo("Salary: 25666.67 EUR per year", BARE_EUR);
+  assert.deepEqual(toComparable(single), [25700]);
+});
+
+test("space-separated thousands with cents are recognized", () => {
+  const info = SalaryParser.findSalaryInfo(
+    "The Base Salary Compensation is from 33 520,00 - 50 280,00 EUR, with an annual target bonus of 5%.",
+    BARE_EUR
+  );
+  assert.deepEqual(toComparable(info), [33500, 50300]);
+
+  const nbsp = SalaryParser.findSalaryInfo("RAL 33\u00A0520,00 €", BARE_EUR);
+  assert.deepEqual(toComparable(nbsp), [33500]);
+});
+
+test("redundant k after full thousands is ignored", () => {
+  const info = SalaryParser.findSalaryInfo("Range retributivo: € 44.000K – € 77.000", BARE_EUR);
+  assert.deepEqual(toComparable(info), [44000, 77000]);
+
+  const distance = SalaryParser.findSalaryInfo("Retribuzione € 40.000, auto con 30.000 km", BARE_EUR);
+  assert.deepEqual(toComparable(distance), [40000]);
+});
+
+test("result bonus with a parenthesized note is excluded", () => {
+  for (const bonus of [
+    "Premio di risultato (valore medio lordo a raggiungimento del target): € 6.000",
+    "Premio di risultato: € 6.000",
+  ]) {
+    const info = SalaryParser.findSalaryInfo(`RAL a partire da € 32.000\n${bonus}`, BARE_EUR);
+    assert.equal(info.bound, "min");
+    assert.deepEqual(toComparable(info), [32000], bonus);
+  }
+});
+
+test("RAL survives an internship allowance on the same line", () => {
+  const cases = [
+    ["Stage 800€ al mese, poi assunzione con RAL 28.000€ - 32.000€", [28000, 32000]],
+    ["Compenso orario 15,00€ (RAL 28.000)", [28000]],
+    ["RAL mensile: 2.800€", []],
+    ["Stage con rimborso di 800€ al mese", []],
+    ["Stage 1.000€ mensili, RAL commisurata all'esperienza", []],
+  ];
+  for (const [text, expected] of cases) {
+    assert.deepEqual(toComparable(SalaryParser.findSalaryInfo(text, BARE_EUR)), expected, text);
+  }
+});

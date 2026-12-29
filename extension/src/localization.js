@@ -104,7 +104,7 @@
     feedback_correction_required: "Please describe what the posting should show.",
     feedback_char_count: "{count}/50",
     feedback_disclosure:
-      "Submitting sends the job ID and your feedback via FormSubmit to the extension author. See the Privacy Policy.",
+      "Submitting sends the job ID and your feedback via splitforms to the extension author. See the Privacy Policy.",
     feedback_privacy_link: "Privacy Policy",
     feedback_cancel: "Cancel",
     feedback_submit: "Submit",

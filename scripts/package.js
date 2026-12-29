@@ -19,7 +19,6 @@ const ZIP_INCLUDE = [
   "icons/android-chrome-512x512.png",
   "manifest.json",
   "popup/",
-  "rules.json",
   "src/",
   "localization/",
   "_locales/",

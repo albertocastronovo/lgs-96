@@ -108,7 +108,7 @@
     "message": "{count}/50"
   },
   "feedback_disclosure": {
-    "message": "Submitting sends the job ID and your feedback via FormSubmit to the extension author. See the Privacy Policy."
+    "message": "Submitting sends the job ID and your feedback via splitforms to the extension author. See the Privacy Policy."
   },
   "feedback_privacy_link": {
     "message": "Privacy Policy"
